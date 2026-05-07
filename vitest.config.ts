@@ -13,11 +13,10 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     setupFiles: "./vitest.setup.ts",
-    include: ["src/**/*.{test,spec}.{ts,tsx}"],
-  },
-  server: {
-    deps: {
-      inline: ["@testing-library/user-event"],
+    server: {
+      deps: {
+        inline: ["@testing-library/user-event"],
+      },
     },
   },
 });

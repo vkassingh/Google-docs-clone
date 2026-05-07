@@ -12,8 +12,8 @@ export default async function DashboardPage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/");
 
-  let ownedDocs = [];
-  let sharedDocs = [];
+  let ownedDocs: any[] = [];
+  let sharedDocs: any[] = [];
   
   try {
     const { data: docs, error: ownedError } = await service

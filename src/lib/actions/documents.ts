@@ -186,7 +186,7 @@ export async function shareDocument(documentId: string, email: string, permissio
         user_id: targetUser.id,
         permission,
       },
-      { onConflict: ["document_id", "user_id"] }
+      { onConflict: "document_id,user_id" }
     );
 
   const schemaError = handleSchemaError(error);

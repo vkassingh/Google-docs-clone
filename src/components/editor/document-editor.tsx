@@ -20,7 +20,7 @@ export function DocumentEditor({ doc, canEdit }: { doc: Document; canEdit: boole
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const renameTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const toast = useToast();
+  const { toast } = useToast();
 
   const debouncedSave = useCallback(
     (content: Record<string, unknown>) => {
