@@ -37,5 +37,4 @@ This document outlines the features and components included in this Google Docs 
 - **Frontend**: All `.tsx` and `.css` files in `src/app` and `src/components`.
 - **Backend Logic**: Server actions and Supabase client configurations in `src/lib`.
 - **Database**: `supabase/schema.sql` containing the full database structure.
-- **Testing**: `src/__tests__` containing the test suite.
 - **Documentation**: `README.md` and `SUBMISSION.md`.

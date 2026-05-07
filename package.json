@@ -6,10 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "seed": "npx tsx scripts/seed.ts",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "seed": "npx tsx scripts/seed.ts"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.4",
@@ -44,12 +41,6 @@
     "postcss": "^8.5.3",
     "tsx": "^4.21.0",
     "typescript": "^5.8.3",
-    "vite": "^5.4.0",
-    "vitest": "^1.5.9",
-    "@testing-library/react": "^15.0.7",
-    "@testing-library/jest-dom": "^6.0.0",
-    "@testing-library/user-event": "^14.5.0",
-    "@vitejs/plugin-react": "^4.3.0",
-    "jsdom": "^22.1.0"
+    "typescript": "^5.8.3"
   }
 }
