@@ -1,7 +1,8 @@
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { DocumentEditor } from "@/components/editor/document-editor";
+import { ShareDocumentButton } from "@/components/editor/share-document";
 import { ChevronLeft } from "lucide-react";
 import type { Document } from "@/lib/types";
 
@@ -12,10 +13,11 @@ export default async function DocumentPage({
 }) {
   const { id } = await params;
   const supabase = await createClient();
+  const service = createServiceClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/");
 
-  const { data: doc } = await supabase
+  const { data: doc } = await service
     .from("documents")
     .select("*")
     .eq("id", id)
@@ -28,14 +30,14 @@ export default async function DocumentPage({
   // check share permission
   let canEdit = isOwner;
   if (!isOwner) {
-    const { data: share } = await supabase
+    const { data: share } = await service
       .from("document_shares")
       .select("permission")
       .eq("document_id", id)
       .eq("user_id", user.id)
       .single();
 
-    if (!share) notFound(); // no access
+    if (!share) redirect("/403");
     canEdit = share.permission === "edit";
   }
 
@@ -54,6 +56,7 @@ export default async function DocumentPage({
         <span className="text-sm text-gray-700 font-medium truncate max-w-xs">
           {doc.title}
         </span>
+        {canEdit && <ShareDocumentButton documentId={id} />}
         {!canEdit && (
           <span className="ml-auto text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full">
             View only

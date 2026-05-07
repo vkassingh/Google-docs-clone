@@ -3,8 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { useToast } from "@/lib/use-toast";
 
 export default function AuthPage() {
@@ -38,46 +36,79 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <div className="w-full max-w-sm bg-white rounded-xl shadow-md p-8 space-y-6">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-900">
-            {mode === "login" ? "Sign in" : "Create account"}
+    <div
+      className="min-h-screen flex items-center justify-center"
+      style={{ backgroundColor: "var(--background)" }}
+    >
+      <div
+        className="w-full max-w-sm rounded-2xl p-8 space-y-6"
+        style={{
+          backgroundColor: "var(--surface-container-lowest)",
+          boxShadow: "0 8px 32px rgba(70,72,212,0.10)",
+          border: "1px solid var(--outline-variant)",
+        }}
+      >
+        {/* Brand */}
+        <div className="text-center space-y-1">
+          <h1 className="text-3xl font-bold" style={{ color: "var(--primary)" }}>
+            ZenDoc
           </h1>
-          <p className="text-sm text-gray-500 mt-1">
-            {mode === "login" ? "Welcome back" : "Get started for free"}
+          <p className="text-sm" style={{ color: "var(--on-surface-variant)" }}>
+            {mode === "login" ? "Welcome back" : "Create your account"}
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <Input
+        <form onSubmit={handleSubmit} className="space-y-3">
+          <input
             type="email"
             placeholder="Email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
             autoComplete="email"
+            className="w-full px-4 py-2.5 rounded-lg text-sm outline-none transition-all"
+            style={{
+              backgroundColor: "var(--surface-container)",
+              border: "1px solid var(--outline-variant)",
+              color: "var(--on-surface)",
+            }}
+            onFocus={(e) => (e.target.style.borderColor = "var(--primary)")}
+            onBlur={(e) => (e.target.style.borderColor = "var(--outline-variant)")}
           />
-          <Input
+          <input
             type="password"
             placeholder="Password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
-            autoComplete={mode === "login" ? "current-password" : "new-password"}
             minLength={6}
+            autoComplete={mode === "login" ? "current-password" : "new-password"}
+            className="w-full px-4 py-2.5 rounded-lg text-sm outline-none transition-all"
+            style={{
+              backgroundColor: "var(--surface-container)",
+              border: "1px solid var(--outline-variant)",
+              color: "var(--on-surface)",
+            }}
+            onFocus={(e) => (e.target.style.borderColor = "var(--primary)")}
+            onBlur={(e) => (e.target.style.borderColor = "var(--outline-variant)")}
           />
-          <Button type="submit" className="w-full" disabled={loading}>
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full py-2.5 rounded-lg text-sm font-semibold transition-all hover:opacity-90 disabled:opacity-60"
+            style={{ backgroundColor: "var(--primary)", color: "var(--on-primary)" }}
+          >
             {loading ? "Loading…" : mode === "login" ? "Sign in" : "Sign up"}
-          </Button>
+          </button>
         </form>
 
-        <p className="text-center text-sm text-gray-500">
+        <p className="text-center text-sm" style={{ color: "var(--on-surface-variant)" }}>
           {mode === "login" ? "Don't have an account?" : "Already have an account?"}{" "}
           <button
             type="button"
             onClick={() => setMode(mode === "login" ? "signup" : "login")}
-            className="text-blue-600 hover:underline font-medium"
+            className="font-semibold hover:underline"
+            style={{ color: "var(--primary)" }}
           >
             {mode === "login" ? "Sign up" : "Sign in"}
           </button>

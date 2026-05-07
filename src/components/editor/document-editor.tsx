@@ -1,12 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import UnderlineExt from "@tiptap/extension-underline";
 import Placeholder from "@tiptap/extension-placeholder";
 import { EditorToolbar } from "./toolbar";
+import { ImportDropzone } from "./import-dropzone";
 import { saveDocumentContent, renameDocument } from "@/lib/actions/documents";
+import { useToast } from "@/lib/use-toast";
 import { Cloud, CloudOff, Loader2 } from "lucide-react";
 import type { Document } from "@/lib/types";
 
@@ -18,6 +20,8 @@ export function DocumentEditor({ doc, canEdit }: { doc: Document; canEdit: boole
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const renameTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const toast = useToast();
+
   const debouncedSave = useCallback(
     (content: Record<string, unknown>) => {
       if (saveTimer.current) clearTimeout(saveTimer.current);
@@ -26,15 +30,20 @@ export function DocumentEditor({ doc, canEdit }: { doc: Document; canEdit: boole
         try {
           await saveDocumentContent(doc.id, content);
           setSaveStatus("saved");
-        } catch {
+        } catch (error) {
           setSaveStatus("error");
+          toast({
+            title: "Autosave failed",
+            description: "We could not save your changes. Check your connection and try again.",
+            variant: "destructive",
+          });
         }
       }, 2000);
     },
-    [doc.id]
+    [doc.id, toast]
   );
-
-  const editor = useEditor({
+const editor = useEditor({
+  immediatelyRender: false,
     extensions: [
       StarterKit,
       UnderlineExt,
@@ -59,7 +68,7 @@ export function DocumentEditor({ doc, canEdit }: { doc: Document; canEdit: boole
     if (renameTimer.current) clearTimeout(renameTimer.current);
   }, []);
 
-  const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleTitleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
     setTitle(val);
     if (renameTimer.current) clearTimeout(renameTimer.current);
@@ -85,7 +94,12 @@ export function DocumentEditor({ doc, canEdit }: { doc: Document; canEdit: boole
       </div>
 
       {/* Toolbar */}
-      {canEdit && editor && <EditorToolbar editor={editor} />}
+      {canEdit && editor && (
+        <>
+          <EditorToolbar editor={editor} />
+          <ImportDropzone editor={editor} />
+        </>
+      )}
 
       {/* Editor */}
       <div className="flex-1 bg-white overflow-auto">

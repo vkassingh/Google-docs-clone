@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { createDocument, deleteDocument } from "@/lib/actions/documents";
 import { Button } from "@/components/ui/button";
 import { FilePlus, FileText, LogOut, Trash2 } from "lucide-react";
@@ -8,24 +8,36 @@ import type { Document } from "@/lib/types";
 
 export default async function DashboardPage() {
   const supabase = await createClient();
+  const service = createServiceClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/");
 
-  const { data: ownedDocs } = await supabase
-    .from("documents")
-    .select("*")
-    .eq("owner_id", user.id)
-    .order("updated_at", { ascending: false });
+  let ownedDocs = [];
+  let sharedDocs = [];
+  
+  try {
+    const { data: docs, error: ownedError } = await service
+      .from("documents")
+      .select("*")
+      .eq("owner_id", user.id)
+      .order("updated_at", { ascending: false });
+    
+    if (ownedError) console.error("Owned docs error:", ownedError);
+    ownedDocs = docs || [];
 
-  const { data: sharedRows } = await supabase
-    .from("document_shares")
-    .select("permission, documents(*)")
-    .eq("user_id", user.id);
-
-  const sharedDocs = (sharedRows ?? []).map((r) => ({
-    ...(r.documents as unknown as Document),
-    permission: r.permission,
-  }));
+    const { data: sharedRows, error: sharedError } = await service
+      .from("document_shares")
+      .select("permission, documents(*)")
+      .eq("user_id", user.id);
+    
+    if (sharedError) console.error("Shared docs error:", sharedError);
+    sharedDocs = (sharedRows ?? []).map((r) => ({
+      ...(r.documents as unknown as Document),
+      permission: r.permission,
+    }));
+  } catch (err) {
+    console.error("Dashboard data fetch crash:", err);
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -52,16 +64,33 @@ export default async function DashboardPage() {
 
       <main className="max-w-4xl mx-auto px-6 py-10 space-y-10">
         {/* Create new */}
-        <section>
-          <form action={createDocument}>
-            <button
-              type="submit"
-              className="flex flex-col items-center justify-center w-36 h-44 border-2 border-dashed border-gray-300 rounded-lg hover:border-blue-400 hover:bg-blue-50 transition-colors group"
-            >
-              <FilePlus className="w-8 h-8 text-gray-400 group-hover:text-blue-500 mb-2" />
-              <span className="text-sm text-gray-500 group-hover:text-blue-600">New document</span>
-            </button>
-          </form>
+        <section className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h2 className="text-xl font-bold text-gray-900">Start a new document</h2>
+              <p className="text-sm text-gray-500">Create a blank document to get started</p>
+            </div>
+            <form action={createDocument}>
+              <Button type="submit" size="lg" className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6">
+                <FilePlus className="w-5 h-5 mr-2" />
+                Create Document
+              </Button>
+            </form>
+          </div>
+          
+          <div className="flex gap-4">
+            <form action={createDocument}>
+              <button
+                type="submit"
+                className="flex flex-col items-center justify-center w-36 h-44 border-2 border-dashed border-gray-300 rounded-lg hover:border-blue-400 hover:bg-blue-50 transition-all group bg-gray-50"
+              >
+                <div className="w-12 h-12 rounded-full bg-white border border-gray-200 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform shadow-sm">
+                  <FilePlus className="w-6 h-6 text-blue-500" />
+                </div>
+                <span className="text-sm font-medium text-gray-600 group-hover:text-blue-600">Blank</span>
+              </button>
+            </form>
+          </div>
         </section>
 
         {/* Owned documents */}
